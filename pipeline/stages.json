@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "template": "Creatorize 3D Cartoon Shorts (New)",
+  "source": {
+    "archive_root": "suite-win-portable/",
+    "skill": "resources/templates/skill/cartoon-shorts/SKILL.md",
+    "stage_steps_directory": "resources/templates/skill/cartoon-shorts/steps/"
+  },
+  "execution": {
+    "local_stage_tools_included": false,
+    "muse_adapter_included": false,
+    "render_claimed": false
+  },
+  "character_specs": {
+    "path": "resources/templates/cartoon/specs/",
+    "expected_top_level_json_count": 52,
+    "blender_rebuild_allowed": false
+  },
+  "stages": [
+    {
+      "order": 1,
+      "id": "build",
+      "name": "Build",
+      "source_step": "resources/templates/skill/cartoon-shorts/steps/build.md",
+      "purpose": "Create the film, character cast and acting, a deep previz set, and the first camera.",
+      "uses_blender": false
+    },
+    {
+      "order": 2,
+      "id": "camera",
+      "name": "Camera angles",
+      "source_step": "resources/templates/skill/cartoon-shorts/steps/camera.md",
+      "purpose": "Develop this film's camera while preserving its existing acting and set.",
+      "uses_blender": false
+    },
+    {
+      "order": 3,
+      "id": "environment",
+      "name": "Environment overhaul",
+      "source_step": "resources/templates/skill/cartoon-shorts/steps/environment.md",
+      "purpose": "Build and detail the film's environment; Blender 5.2.3 is restricted to this stage.",
+      "uses_blender": true
+    },
+    {
+      "order": 4,
+      "id": "post",
+      "name": "Add post processing",
+      "source_step": "resources/templates/skill/cartoon-shorts/steps/post.md",
+      "purpose": "Apply per-place haze, depth of field, particles, bloom, grade, and vignette.",
+      "uses_blender": false
+    },
+    {
+      "order": 5,
+      "id": "shading",
+      "name": "Shading pass",
+      "source_step": "resources/templates/skill/cartoon-shorts/steps/shading.md",
+      "purpose": "Refine character and prop lighting and shadows while preserving character identity.",
+      "uses_blender": false
+    }
+  ]
+}

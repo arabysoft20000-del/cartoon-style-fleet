@@ -1,0 +1,28 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+secrets*.json
+*token*.json
+
+# Local Creatorize project data and outputs
+.suite/
+scenes/
+audio/
+work/
+result/
+dist/
+*.mp4
+*.mov
+*.wav
+*.blend
+*.glb
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Local Python/OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
