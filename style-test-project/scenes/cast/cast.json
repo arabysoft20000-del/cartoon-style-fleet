@@ -1,0 +1,11 @@
+{
+  "teen": {
+    "spec": "teen",
+    "source": "specs/teen.json (engine, unmodified)",
+    "at": [
+      -0.4,
+      1.35
+    ],
+    "ry": 0
+  }
+}

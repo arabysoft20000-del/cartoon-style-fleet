@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Creatorize Linux render harness</title></head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+window.__done = false; window.__error = null; window.__still = null; window.__info = null;
+try {
+  const q = new URLSearchParams(location.search);
+  const project = q.get('project') || 'examples/s4_shade/';
+  const film = q.get('film') || 'film.mjs';
+  const t = parseFloat(q.get('t') || '1.0');
+  const W = parseInt(q.get('w') || '540'), H = parseInt(q.get('h') || '960');
+  const canvas = document.getElementById('c');
+  const { initFilm } = await import('/engine.js');
+  const F = await initFilm({
+    projectBase: location.origin + '/' + project,
+    film, width: W, height: H, canvas, captions: false,
+    log: (...a) => console.log('[film]', ...a),
+  });
+  window.__F = F;
+  window.__info = F.info;
+  const r = await F.frame(t);
+  window.__frameMs = r.ms;
+  window.__still = F.still(t, 'image/png');
+  window.__done = true;
+} catch (e) {
+  window.__error = String(e && e.stack || e);
+  window.__done = true;
+}
+</script>
+</body></html>
