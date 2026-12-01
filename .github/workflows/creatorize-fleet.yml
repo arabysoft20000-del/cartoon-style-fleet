@@ -98,6 +98,8 @@ jobs:
           n=$(ls all-frames/f*.png | wc -l)
           echo "frames: $n / $TOTAL"
           test "$n" = "$TOTAL"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Assemble MP4 (silent, 30fps)
         run: |
           ffmpeg -y -framerate 30 -i all-frames/f%04d.png \
