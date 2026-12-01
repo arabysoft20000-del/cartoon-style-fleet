@@ -1,0 +1,112 @@
+name: Creatorize Fleet Render (10s style test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project path relative to templates/cartoon (e.g. style-test/)"
+        required: true
+        default: "style-test/"
+      film:
+        description: "Film file inside the project"
+        required: true
+        default: "film.json"
+      total_frames:
+        description: "Total frames to render"
+        required: true
+        default: "300"
+      shards:
+        description: "Number of shards (1..20), one per worker"
+        required: true
+        default: "20"
+      width:
+        description: "Frame width"
+        required: true
+        default: "1080"
+      height:
+        description: "Frame height"
+        required: true
+        default: "1920"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.make.outputs.matrix }}
+    steps:
+      - id: make
+        env:
+          SHARDS: ${{ inputs.shards }}
+          TOTAL: ${{ inputs.total_frames }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          shards = int(os.environ["SHARDS"]); total = int(os.environ["TOTAL"])
+          assert 1 <= shards <= 20, "shards must be 1..20"
+          per = (total + shards - 1) // shards
+          units = []
+          for i in range(shards):
+              a = i * per; b = min(total, a + per) - 1
+              if a > b: break
+              units.append({"id": f"f{a:04d}-{b:04d}", "shard": i, "from": a, "to": b})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": units}) + "\n")
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright (uses runner Chrome via executable_path)
+        run: pip install playwright
+      - name: Render shard frames
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          TEMPLATE_DIR: ${{ github.workspace }}/cartoon
+          PROJECT_DIR: ${{ github.workspace }}/style-test-project
+        run: |
+          python3 creatorize-harness/fleet_render.py \
+            --from ${{ matrix.from }} --to ${{ matrix.to }} \
+            --w ${{ inputs.width }} --h ${{ inputs.height }} \
+            --outdir frames-${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.id }}
+          path: frames-${{ matrix.id }}
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: all-frames
+          merge-multiple: true
+      - name: Verify frame count
+        env:
+          TOTAL: ${{ inputs.total_frames }}
+        run: |
+          n=$(ls all-frames/f*.png | wc -l)
+          echo "frames: $n / $TOTAL"
+          test "$n" = "$TOTAL"
+      - name: Assemble MP4 (silent, 30fps)
+        run: |
+          ffmpeg -y -framerate 30 -i all-frames/f%04d.png \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 style-test-10s.mp4
+      - name: Verify duration
+        run: |
+          ffprobe -v error -show_entries format=duration \
+            -of default=noprint_wrappers=1 style-test-10s.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: style-test-10s-mp4
+          path: style-test-10s.mp4
